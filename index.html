@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>DreamSpace Architect - 2D Building Designer</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0a0f1e 0%, #0c1222 100%);
+            min-height: 100vh;
+        }
+
+        /* Login Overlay */
+        .login-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            backdrop-filter: blur(14px);
+            z-index: 2000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .login-card {
+            background: rgba(25, 32, 48, 0.98);
+            border-radius: 2rem;
+            padding: 2.5rem;
+            width: 90%;
+            max-width: 420px;
+            text-align: center;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .login-card h2 {
+            background: linear-gradient(135deg, #FFD166, #FF8C42);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .login-card p {
+            color: #aaa;
+            margin-bottom: 1.5rem;
+        }
+
+        .input-group {
+            margin-bottom: 1.2rem;
+            text-align: left;
+        }
+
+        .input-group label {
+            color: #bbb;
+            font-size: 0.75rem;
+            display: block;
+            margin-bottom: 0.3rem;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 10px 14px;
+            background: #10141f;
+            border: 1px solid #2a3348;
+            border-radius: 1rem;
+            color: white;
+            font-size: 0.9rem;
+        }
+
+        .login-btn {
+            background: linear-gradient(90deg, #FF8C42, #FF6A22);
+            border: none;
+            width: 100%;
+            padding: 12px;
+            border-radius: 2rem;
+            font-weight: bold;
+            cursor: pointer;
+            color: white;
+            font-size: 1rem;
+            margin-top: 0.5rem;
+        }
+
+        /* Dashboard */
+        .dashboard {
+            display: none;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 1rem;
+        }
+
+        .header {
+            background: rgba(18, 24, 38, 0.85);
+            backdrop-filter: blur(12px);
+            border-radius: 2rem;
+            padding: 1rem 1.8rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .logo h1 {
+            font-size: 1.5rem;
+            background: linear-gradient(135deg, #F9C74F, #F9844A);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            color: white;
+        }
+
+        .logout-btn {
+            background: rgba(255,80,80,0.2);
+            border: 1px solid #ff6b6b;
+            padding: 6px 14px;
+            border-radius: 2rem;
+            cursor: pointer;
+            color: #ffb4a2;
+        }
+
+        .control-panel {
+            background: rgba(15, 20, 32, 0.85);
+            backdrop-filter: blur(8px);
+            border-radius: 1.8rem;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .config-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .config-card {
+            background: #0b0f19;
+            border-radius: 1.2rem;
+            padding: 1rem;
+            flex: 1;
+            min-width: 180px;
+        }
+
+        .config-card h4 {
+            color: #FFB347;
+            font-size: 0.85rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .config-card input, .config-card select {
+            width: 100%;
+            padding: 8px 12px;
+            border-radius: 1rem;
+            background: #1e2438;
+            border: 1px solid #334155;
+            color: white;
+            font-size: 0.9rem;
+        }
+
+        .build-btn {
+            background: linear-gradient(95deg, #2b9348, #1e7b3c);
+            padding: 12px 28px;
+            border: none;
+            border-radius: 2rem;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: transform 0.2s;
+        }
+
+        .build-btn:hover {
+            transform: scale(1.02);
+        }
+
+        .floor-config-section {
+            background: #0f1322;
+            border-radius: 1rem;
+            padding: 1rem;
+            margin-top: 0.5rem;
+        }
+
+        .floor-config-section h4 {
+            color: #FFD966;
+            margin-bottom: 1rem;
+        }
+
+        .floor-bhk-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .floor-card {
+            background: #1a1f2e;
+            border-radius: 1rem;
+            padding: 0.8rem;
+            min-width: 130px;
+            text-align: center;
+        }
+
+        .floor-card .floor-label {
+            color: #FFB347;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+
+        .bhk-buttons {
+            display: flex;
+            gap: 0.5rem;
+            justify-content: center;
+        }
+
+        .bhk-btn {
+            background: #2a3348;
+            padding: 4px 12px;
+            border-radius: 1rem;
+            cursor: pointer;
+            color: #ccc;
+            font-size: 0.8rem;
+            transition: 0.2s;
+        }
+
+        .bhk-btn.active {
+            background: #FF8C42;
+            color: white;
+        }
+
+        /* Canvas for 2D Drawing */
+        .canvas-container {
+            background: #070b12;
+            border-radius: 2rem;
+            overflow: auto;
+            border: 1px solid rgba(255,255,255,0.2);
+            position: relative;
+            min-height: 500px;
+            padding: 1rem;
+        }
+
+        #floorPlanCanvas {
+            width: 100%;
+            background: #1a1f2e;
+            border-radius: 1rem;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        }
+
+        .info-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 1rem;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .status-badge {
+            background: #000000aa;
+            padding: 6px 14px;
+            border-radius: 20px;
+            color: #ddd;
+            font-size: 0.8rem;
+        }
+
+        .legend {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+            font-size: 0.7rem;
+            color: #aaa;
+        }
+
+        .legend-color {
+            width: 12px;
+            height: 12px;
+            border-radius: 2px;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 1.5rem;
+            padding: 1rem;
+            color: #5a607a;
+            font-size: 0.7rem;
+        }
+    </style>
+</head>
+<body>
+
+<!-- LOGIN OVERLAY -->
+<div id="loginOverlay" class="login-overlay">
+    <div class="login-card">
+        <h2><i class="fas fa-building"></i> DreamSpace AI</h2>
+        <p>Design your dream building with colorful rooms</p>
+        <div class="input-group">
+            <label><i class="fas fa-envelope"></i> Email</label>
+            <input type="email" id="loginEmail" placeholder="your@email.com">
+        </div>
+        <div class="input-group">
+            <label><i class="fas fa-lock"></i> Password</label>
+            <input type="password" id="loginPassword" placeholder="any password">
+        </div>
+        <button class="login-btn" id="doLoginBtn"><i class="fas fa-sign-in-alt"></i> Enter Studio</button>
+        <p style="font-size:0.7rem; margin-top:1rem;">Demo: any credentials works</p>
+    </div>
+</div>
+
+<!-- MAIN DASHBOARD -->
+<div id="dashboardMain" class="dashboard">
+    <div class="header">
+        <div class="logo">
+            <h1><i class="fas fa-drafting-compass"></i> AI Architecture Studio</h1>
+        </div>
+        <div class="user-info">
+            <span id="userNameDisplay"><i class="fas fa-user"></i> Designer</span>
+            <button id="logoutBtn" class="logout-btn"><i class="fas fa-sign-out-alt"></i> Exit</button>
+        </div>
+    </div>
+
+    <div class="control-panel">
+        <div class="config-row">
+            <div class="config-card">
+                <h4><i class="fas fa-vector-square"></i> Plot Width (meters)</h4>
+                <input type="number" id="plotWidth" value="22" min="8" max="40" step="1">
+            </div>
+            <div class="config-card">
+                <h4><i class="fas fa-arrow-left"></i> Plot Depth (meters)</h4>
+                <input type="number" id="plotDepth" value="18" min="8" max="40" step="1">
+            </div>
+            <div class="config-card">
+                <h4><i class="fas fa-layer-group"></i> Number of Floors</h4>
+                <input type="number" id="totalFloors" value="5" min="1" max="8" step="1">
+            </div>
+            <button id="generateBtn" class="build-btn"><i class="fas fa-magic"></i> Generate Building</button>
+        </div>
+
+        <div class="floor-config-section">
+            <h4><i class="fas fa-door-open"></i> Floor-wise Configuration (BHK)</h4>
+            <div id="floorBHKContainer" class="floor-bhk-container"></div>
+            <small style="color:#aaa; display:block; margin-top:0.8rem;">
+                <i class="fas fa-info-circle"></i> 1BHK = 1 Bedroom + Hall + Kitchen | 2BHK = 2 Bedrooms + Hall + Kitchen
+            </small>
+        </div>
+    </div>
+
+    <div class="canvas-container">
+        <canvas id="floorPlanCanvas" width="900" height="600" style="width:100%; height:auto; background:#1a1f2e; border-radius:1rem;"></canvas>
+    </div>
+    
+    <div class="info-bar">
+        <span class="status-badge" id="buildingInfo"><i class="fas fa-info-circle"></i> Configure and click Generate</span>
+        <div class="legend">
+            <div class="legend-item"><div class="legend-color" style="background:#FF6B6B;"></div><span>Bedroom</span></div>
+            <div class="legend-item"><div class="legend-color" style="background:#4ECDC4;"></div><span>Hall/Living</span></div>
+            <div class="legend-item"><div class="legend-color" style="background:#F4A261;"></div><span>Kitchen</span></div>
+            <div class="legend-item"><div class="legend-color" style="background:#9C89B8;"></div><span>Bathroom</span></div>
+            <div class="legend-item"><div class="legend-color" style="background:#2A9D8F;"></div><span>Balcony</span></div>
+        </div>
+    </div>
+    <footer>
+        🏠 Professional 2D Floor Plans | Color-coded rooms | Export ready | Customizable BHK per floor
+    </footer>
+</div>
+
+<script>
+    // Global variables
+    let currentFloors = 5;
+    let floorBHKConfig = {};
+    let currentWidth = 22;
+    let currentDepth = 18;
+    
+    // Get canvas and context
+    const canvas = document.getElementById('floorPlanCanvas');
+    let ctx = canvas.getContext('2d');
+    
+    // Set canvas size
+    function resizeCanvas() {
+        const container = canvas.parentElement;
+        const containerWidth = container.clientWidth - 32;
+        canvas.width = Math.min(containerWidth, 1000);
+        canvas.height = Math.min(600, canvas.width * 0.65);
+        canvas.style.width = `${canvas.width}px`;
+        canvas.style.height = `${canvas.height}px`;
+    }
+    
+    // Initialize floor BHK selectors
+    function initFloorSelectors(floors) {
+        const container = document.getElementById('floorBHKContainer');
+        container.innerHTML = '';
+        
+        for(let i = 1; i <= floors; i++) {
+            if(!floorBHKConfig[i]) {
+                floorBHKConfig[i] = (i % 2 === 0) ? '2BHK' : '1BHK';
+            }
+            
+            const floorCard = document.createElement('div');
+            floorCard.className = 'floor-card';
+            floorCard.innerHTML = `
+                <div class="floor-label">Floor ${i}</div>
+                <div class="bhk-buttons">
+                    <span class="bhk-btn ${floorBHKConfig[i] === '1BHK' ? 'active' : ''}" data-floor="${i}" data-bhk="1BHK">1 BHK</span>
+                    <span class="bhk-btn ${floorBHKConfig[i] === '2BHK' ? 'active' : ''}" data-floor="${i}" data-bhk="2BHK">2 BHK</span>
+                </div>
+                <div style="font-size:10px; color:#888; margin-top:5px;">
+                    ${floorBHKConfig[i] === '1BHK' ? '🛏️ + 🛋️ + 🍳' : '🛏️🛏️ + 🛋️ + 🍳'}
+                </div>
+            `;
+            container.appendChild(floorCard);
+        }
+        
+        // Add event listeners to BHK buttons
+        document.querySelectorAll('.bhk-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const floor = parseInt(btn.getAttribute('data-floor'));
+                const bhk = btn.getAttribute('data-bhk');
+                floorBHKConfig[floor] = bhk;
+                
+                // Update UI
+                const parentCard = btn.closest('.floor-card');
+                parentCard.querySelectorAll('.bhk-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                
+                // Update the floor label text
+                const labelDiv = parentCard.querySelector('.floor-label');
+                if(labelDiv) {
+                    const bhkText = bhk === '1BHK' ? '1 BHK' : '2 BHK';
+                    // Update the small info
+                    const smallDiv = parentCard.querySelector('div[style*="font-size:10px"]');
+                    if(smallDiv) {
+                        smallDiv.innerHTML = bhk === '1BHK' ? '🛏️ + 🛋️ + 🍳' : '🛏️🛏️ + 🛋️ + 🍳';
+                    }
+                }
+                
+                // Regenerate the drawing
+                drawFloorPlan();
+            });
+        });
+    }
+    
+    // Draw the complete floor plan
+    function drawFloorPlan() {
+        resizeCanvas();
+        
+        const w = canvas.width;
+        const h = canvas.height;
+        ctx.clearRect(0, 0, w, h);
+        
+        // Background
+        ctx.fillStyle = '#1a1f2e';
+        ctx.fillRect(0, 0, w, h);
+        
+        // Title
+        ctx.fillStyle = '#FFD966';
+        ctx.font = 'bold 18px Inter';
+        ctx.textAlign = 'center';
+        ctx.fillText(`BUILDING FLOOR PLANS (${currentWidth}m x ${currentDepth}m)`, w/2, 30);
+        
+        const floors = currentFloors;
+        const cols = 2;
+        const rows = Math.ceil(floors / cols);
+        
+        const marginTop = 60;
+        const marginLeft = 40;
+        const marginRight = 40;
+        const marginBottom = 40;
+        
+        const cellWidth = (w - marginLeft - marginRight) / cols;
+        const cellHeight = (h - marginTop - marginBottom) / rows;
+        
+        // Room colors
+        const colors = {
+            bedroom1: '#FF6B6B',
+            bedroom2: '#E76F51',
+            hall: '#4ECDC4',
+            kitchen: '#F4A261',
+            bathroom: '#9C89B8',
+            balcony: '#2A9D8F'
+        };
+        
+        for(let floor = 1; floor <= floors; floor++) {
+            const idx = floor - 1;
+            const col = idx % cols;
+            const row = Math.floor(idx / cols);
+            
+            const x = marginLeft + col * cellWidth + 10;
+            const y = marginTop + row * cellHeight + 10;
+            const boxW = cellWidth - 20;
+            const boxH = cellHeight - 20;
+            
+            // Floor background
+            const gradient = ctx.createLinearGradient(x, y, x + boxW, y + boxH);
+            gradient.addColorStop(0, `hsl(${40 + floor * 20}, 50%, 20%)`);
+            gradient.addColorStop(1, `hsl(${40 + floor * 20}, 50%, 15%)`);
+            ctx.fillStyle = gradient;
+            ctx.fillRect(x, y, boxW, boxH);
+            
+            // Border
+            ctx.strokeStyle = '#FFB347';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(x, y, boxW, boxH);
+            
+            // Floor title
+            ctx.fillStyle = '#FFD966';
+            ctx.font = 'bold 14px Inter';
+            ctx.textAlign = 'center';
+            ctx.fillText(`Floor ${floor} - ${floorBHKConfig[floor]}`, x + boxW/2, y + 22);
+            
+            const bhk = floorBHKConfig[floor];
+            const roomWidth = (boxW - 30) / 3;
+            const roomHeight = (boxH - 50) / 2;
+            
+            if(bhk === '1BHK') {
+                // Bedroom
+                ctx.fillStyle = colors.bedroom1;
+                ctx.fillRect(x + 10, y + 35, roomWidth, roomHeight);
+                ctx.fillStyle = 'white';
+                ctx.font = '10px Inter';
+                ctx.textAlign = 'center';
+                ctx.fillText('🛏️ BEDROOM', x + 10 + roomWidth/2, y + 55);
+                ctx.fillText('12\' x 14\'', x + 10 + roomWidth/2, y + 70);
+                
+                // Hall
+                ctx.fillStyle = colors.hall;
+                ctx.fillRect(x + 10 + roomWidth + 5, y + 35, roomWidth, roomHeight);
+                ctx.fillStyle = 'white';
+                ctx.fillText('🛋️ HALL', x + 10 + roomWidth + 5 + roomWidth/2, y + 55);
+                ctx.fillText('16\' x 14\'', x + 10 + roomWidth + 5 + roomWidth/2, y + 70);
+                
+                // Kitchen
+                ctx.fillStyle = colors.kitchen;
+                ctx.fillRect(x + 10 + roomWidth*2 + 10, y + 35, roomWidth - 5, roomHeight);
+                ctx.fillStyle = 'white';
+                ctx.fillText('🍳 KITCHEN', x + 10 + roomWidth*2 + 10 + (roomWidth-5)/2, y + 55);
+                ctx.fillText('10\' x 10\'', x + 10 + roomWidth*2 + 10 + (roomWidth-5)/2, y + 70);
+                
+                // Bathroom
+                ctx.fillStyle = colors.bathroom;
+                ctx.fillRect(x + 10, y + 35 + roomHeight + 8, roomWidth * 0.6, roomHeight * 0.6);
+                ctx.fillStyle = 'white';
+                ctx.font = '8px Inter';
+                ctx.fillText('🚽 BATH', x + 10 + (roomWidth * 0.6)/2, y + 45 + roomHeight);
+                
+                // Balcony
+                ctx.fillStyle = colors.balcony;
+                ctx.fillRect(x + boxW - 45, y + boxH - 35, 40, 30);
+                ctx.fillStyle = 'white';
+                ctx.fillText('🌿', x + boxW - 30, y + boxH - 15);
+                
+            } else if(bhk === '2BHK') {
+                // Bedroom 1
+                ctx.fillStyle = colors.bedroom1;
+                ctx.fillRect(x + 10, y + 35, roomWidth - 5, roomHeight);
+                ctx.fillStyle = 'white';
+                ctx.font = '9px Inter';
+                ctx.textAlign = 'center';
+                ctx.fillText('🛏️ BED 1', x + 10 + (roomWidth-5)/2, y + 55);
+                ctx.fillText('12\' x 12\'', x + 10 + (roomWidth-5)/2, y + 68);
+                
+                // Bedroom 2
+                ctx.fillStyle = colors.bedroom2;
+                ctx.fillRect(x + 10 + roomWidth + 2, y + 35, roomWidth - 5, roomHeight);
+                ctx.fillStyle = 'white';
+                ctx.fillText('🛏️ BED 2', x + 10 + roomWidth + 2 + (roomWidth-5)/2, y + 55);
+                ctx.fillText('12\' x 12\'', x + 10 + roomWidth + 2 + (roomWidth-5)/2, y + 68);
+                
+                // Hall
+                ctx.fillStyle = colors.hall;
+                ctx.fillRect(x + 10, y + 35 + roomHeight + 8, roomWidth * 1.8, roomHeight * 0.8);
+                ctx.fillStyle = 'white';
+                ctx.fillText('🛋️ LIVING HALL', x + 10 + (roomWidth * 1.8)/2, y + 55 + roomHeight);
+                ctx.fillText('18\' x 12\'', x + 10 + (roomWidth * 1.8)/2, y + 68 + roomHeight);
+                
+                // Kitchen
+                ctx.fillStyle = colors.kitchen;
+                ctx.fillRect(x + 10 + roomWidth * 1.8 + 5, y + 35 + roomHeight + 8, roomWidth - 10, roomHeight * 0.8);
+                ctx.fillStyle = 'white';
+                ctx.fillText('🍳 KITCHEN', x + 10 + roomWidth * 1.8 + 5 + (roomWidth-10)/2, y + 55 + roomHeight);
+                ctx.fillText('8\' x 10\'', x + 10 + roomWidth * 1.8 + 5 + (roomWidth-10)/2, y + 68 + roomHeight);
+                
+                // Bathroom
+                ctx.fillStyle = colors.bathroom;
+                ctx.fillRect(x + boxW - 50, y + 35, 40, 35);
+                ctx.fillStyle = 'white';
+                ctx.font = '8px Inter';
+                ctx.fillText('🚽', x + boxW - 35, y + 55);
+                
+                // Balcony
+                ctx.fillStyle = colors.balcony;
+                ctx.fillRect(x + boxW - 45, y + boxH - 35, 40, 30);
+                ctx.fillStyle = 'white';
+                ctx.fillText('🌿', x + boxW - 30, y + boxH - 15);
+            }
+            
+            // Add door indicator
+            ctx.fillStyle = '#CDA87A';
+            ctx.fillRect(x + boxW - 15, y + boxH/2, 10, 5);
+        }
+        
+        // Update status
+        document.getElementById('buildingInfo').innerHTML = `<i class="fas fa-check-circle"></i> ${currentWidth}m x ${currentDepth}m | ${floors} floors | ${Object.values(floorBHKConfig).filter(b => b === '1BHK').length} x 1BHK, ${Object.values(floorBHKConfig).filter(b => b === '2BHK').length} x 2BHK`;
+    }
+    
+    // Generate building from current config
+    function generateBuilding() {
+        currentWidth = parseInt(document.getElementById('plotWidth').value) || 22;
+        currentDepth = parseInt(document.getElementById('plotDepth').value) || 18;
+        const newFloors = parseInt(document.getElementById('totalFloors').value) || 5;
+        
+        if(newFloors !== currentFloors) {
+            currentFloors = newFloors;
+            // Reset floor config for new floors
+            for(let i = 1; i <= currentFloors; i++) {
+                if(!floorBHKConfig[i]) {
+                    floorBHKConfig[i] = (i % 2 === 0) ? '2BHK' : '1BHK';
+                }
+            }
+            // Remove config for floors beyond new count
+            for(let i = currentFloors + 1; i <= 10; i++) {
+                delete floorBHKConfig[i];
+            }
+            initFloorSelectors(currentFloors);
+        }
+        
+        drawFloorPlan();
+    }
+    
+    // Login handler
+    document.getElementById('doLoginBtn').addEventListener('click', () => {
+        const email = document.getElementById('loginEmail').value.trim();
+        if(email === "") {
+            alert("Please enter any email to continue");
+            return;
+        }
+        
+        const userName = email.split('@')[0];
+        document.getElementById('userNameDisplay').innerHTML = `<i class="fas fa-user"></i> ${userName}`;
+        document.getElementById('loginOverlay').style.display = 'none';
+        document.getElementById('dashboardMain').style.display = 'block';
+        
+        // Initialize default config
+        currentFloors = 5;
+        for(let i = 1; i <= 5; i++) {
+            floorBHKConfig[i] = (i % 2 === 0) ? '2BHK' : '1BHK';
+        }
+        initFloorSelectors(5);
+        generateBuilding();
+    });
+    
+    // Logout handler
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+        document.getElementById('dashboardMain').style.display = 'none';
+        document.getElementById('loginOverlay').style.display = 'flex';
+        document.getElementById('loginEmail').value = '';
+        document.getElementById('loginPassword').value = '';
+    });
+    
+    // Generate button handler
+    document.getElementById('generateBtn').addEventListener('click', generateBuilding);
+    
+    // Handle window resize
+    window.addEventListener('resize', () => {
+        if(document.getElementById('dashboardMain').style.display === 'block') {
+            drawFloorPlan();
+        }
+    });
+</script>
+</body>
+</html>
